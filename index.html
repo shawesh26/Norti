@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نورتي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'El Messiri', sans-serif;
+            background: #fce4ec;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #f8bbd0 0%, #f48fb1 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 0.7s ease;
+        }
+
+        .lock-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .lock-box {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 380px;
+            width: 85%;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .lock-icon {
+            font-size: 4rem;
+            margin-bottom: 0.5rem;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+        }
+
+        .lock-title {
+            font-family: 'Amiri', serif;
+            font-size: 2.2rem;
+            color: #880e4f;
+            margin-bottom: 0.3rem;
+            font-weight: 700;
+        }
+
+        .lock-subtitle {
+            font-size: 1rem;
+            color: #6a1b4d;
+            margin-bottom: 2rem;
+            opacity: 0.85;
+        }
+
+        .pin-display {
+            display: flex;
+            justify-content: center;
+            gap: 0.7rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .pin-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #e0c3d3;
+            transition: all 0.2s;
+            border: 1px solid #b66c8c;
+        }
+
+        .pin-dot.filled {
+            background: #ad1457;
+            box-shadow: 0 0 10px #ad1457;
+            border-color: #ad1457;
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .num-btn {
+            background: white;
+            border: none;
+            font-size: 1.7rem;
+            font-family: 'El Messiri', sans-serif;
+            padding: 0.7rem;
+            border-radius: 25px;
+            color: #4a1d32;
+            box-shadow: 0 6px 12px rgba(173, 20, 87, 0.15);
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+
+        .num-btn:active {
+            transform: scale(0.93);
+            background: #fce4ec;
+        }
+
+        .delete-btn {
+            background: #f8bbd0;
+            font-size: 1.3rem;
+            grid-column: span 1;
+        }
+
+        .hint-text {
+            font-size: 0.9rem;
+            color: #7b4a5c;
+            margin-top: 1rem;
+            font-style: italic;
+            border-top: 1px dashed #d8a7b9;
+            padding-top: 0.8rem;
+        }
+
+        .shake {
+            animation: shake 0.4s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        .main-content {
+            display: none;
+            padding: 2rem 1.5rem;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .main-content.visible {
+            display: block;
+            animation: fadeInUp 1.2s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .golden-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .greeting {
+            font-family: 'Amiri', serif;
+            font-size: 2.8rem;
+            color: #b76e4b;
+            line-height: 1.5;
+            text-shadow: 0 2px 8px rgba(255, 228, 196, 0.7);
+        }
+
+        .heart-divider {
+            font-size: 2.5rem;
+            letter-spacing: 12px;
+            color: #e091a9;
+            opacity: 0.8;
+            margin: 0.8rem 0;
+        }
+
+        .love-letter {
+            background: rgba(255, 245, 240, 0.85);
+            backdrop-filter: blur(8px);
+            border-radius: 45px;
+            padding: 2.5rem 1.8rem;
+            box-shadow: 0 30px 50px rgba(161, 112, 112, 0.2);
+            border: 2px solid #f7cfc1;
+            margin-bottom: 3rem;
+            font-family: 'Amiri', serif;
+        }
+
+        .message-arabic {
+            font-size: 1.5rem;
+            color: #4e1e34;
+            line-height: 2.2;
+            text-align: center;
+            font-weight: 400;
+        }
+
+        .message-arabic .highlight {
+            color: #a33c5c;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        .memory-section {
+            background: rgba(255, 240, 245, 0.8);
+            border-radius: 35px;
+            padding: 2rem 1.8rem;
+            margin: 2rem 0;
+            border: 1px solid #f1b6c0;
+            box-shadow: 0 12px 30px rgba(225, 160, 180, 0.2);
+        }
+
+        .memory-title {
+            font-family: 'El Messiri', sans-serif;
+            font-size: 1.8rem;
+            color: #8b3e5c;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .story-text {
+            font-family: 'Amiri', serif;
+            font-size: 1.3rem;
+            color: #3e2723;
+            line-height: 2;
+            text-align: justify;
+        }
+
+        .music-box {
+            text-align: center;
+            margin: 2.2rem 0;
+            background: rgba(255, 235, 238, 0.6);
+            border-radius: 70px;
+            padding: 1.8rem;
+        }
+
+        .play-button {
+            background: #d46a8b;
+            color: #fff;
+            border: none;
+            font-size: 1.3rem;
+            font-family: 'El Messiri', sans-serif;
+            padding: 0.7rem 2.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(173, 20, 87, 0.3);
+            transition: 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .play-button:hover {
+            background: #b9496f;
+        }
+
+        #youtube-player {
+            display: none;
+            margin-top: 1rem;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .petals {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .petal {
+            position: absolute;
+            width: 23px;
+            height: 23px;
+            background: radial-gradient(circle at 30% 30%, #ffb6c1, #da6e8c);
+            border-radius: 50% 10%;
+            opacity: 0.7;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10%) rotate(0deg); opacity: 0.9; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="lock-screen" id="lockScreen">
+        <div class="lock-box" id="lockBox">
+            <div class="lock-icon">🔐</div>
+            <div class="lock-title">أهلاً بكِ يا ملهمتي</div>
+            <div class="lock-subtitle">أدخلي رمزنا السري 💗</div>
+            <div class="pin-display" id="pinDisplay">
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+                <span class="pin-dot"></span>
+            </div>
+            <div class="numpad" id="numpad">
+                <button class="num-btn">1</button>
+                <button class="num-btn">2</button>
+                <button class="num-btn">3</button>
+                <button class="num-btn">4</button>
+                <button class="num-btn">5</button>
+                <button class="num-btn">6</button>
+                <button class="num-btn">7</button>
+                <button class="num-btn">8</button>
+                <button class="num-btn">9</button>
+                <button class="num-btn delete-btn" id="deleteBtn">⌫</button>
+                <button class="num-btn">0</button>
+                <button class="num-btn" id="submitBtn">✓</button>
+            </div>
+            <div class="hint-text">💡 تلميح: رمز هواتفنا 📱</div>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <div class="golden-header">
+            <div class="greeting">صباح الورد يا <span style="color:#b9496f;">نورتي</span> 🤍</div>
+            <div class="heart-divider">𓆩♡𓆪</div>
+        </div>
+
+        <div class="love-letter">
+            <p class="message-arabic">
+                <span class="highlight">حبيبة قلبي ننوشة، صباح الورد يا روحي، مفاجأة!</span><br><br>
+                كل صباح يمرّ دون أن أرى فيه عينيكِ يشبه ليلاً طويلاً بلا قمر. واليوم أردتُ أن تستيقظي على صوت قلبي الذي لا ينطق إلا باسمكِ.<br>
+                أنتِ الندى الذي يلامس بتلات الورد عند الفجر، والنور الذي يتسلل برفق إلى نوافذ روحي. أحببتُكِ كما لا تُحبّ الكلمات أن تصف، وكما يعجز القلم عن حمله، فأخفيتُ هذا الحب في نبضةٍ لا تنتمي إلا إليكِ.<br>
+                كل صباح وأنتِ عمري، وكل استيقاظٍ وأنتِ الحلم الذي لا أريد الاستيقاظ منه أبداً.<br>
+                عبدو، الذي لم ولن يكفّ عن حبكِ.
+            </p>
+        </div>
+
+        <div class="memory-section">
+            <div class="memory-title">✨ ذكرى أول إشراقة حب</div>
+            <p class="story-text">
+                في أيام الثانوية، بين أروقة دورة اسمها «إدراك»، كانت الرسائل بيننا كالنجوم البعيدة، تهمس لي بأنكِ تحبينني لكن بصمت الشاشات. كنتُ أصرّ على سماعها من شفتيكِ في الواقع. وفي أحد الأيام، غلبني وجعٌ في رأسي كاد يطفئني، فطلبتُ منكِ بنادول في دردشة هادئة. قلتي: «عندي». فاتفقنا أن نلتقي في الساحة.<br>
+                جئتِني ممتلئةً بالحشمة والخجل، وجهكِ يحمرّ كأول الفجر، وعيناكِ تختبئان خلف رموش مطبقة. مددتِ إليّ الدواء بأنامل مرتجفة، وكدتِ تفرّين. حينها نظرتُ إليكِ وقلتها بكل ما فيّ: «أحبكِ حبيبتي». فأجبتِني بصوت يكاد يذوب من الحياء: «حتى أنا أحبكِ».<br>
+                منذ تلك اللحظة، علمتُ أن الحب الحقيقي يولد من رحم اللحظات البسيطة، وأن كلمة واحدة منكِ قادرة على أن تشفي العالم كله.
+            </p>
+        </div>
+
+        <div class="music-box">
+            <button class="play-button" id="playMusicBtn">🎵 استمعي إلى موسيقانا</button>
+            <div id="youtube-player"></div>
+        </div>
+
+        <div style="text-align: center; color: #a35273; margin-top: 1.5rem; font-size: 1.1rem;">
+            أحبكِ أكثر من أي صباح مضى 💞
+        </div>
+    </div>
+
+    <div class="petals" id="petalsContainer"></div>
+
+    <script>
+        const CORRECT_PIN = "195520";
+        let currentPin = "";
+        const pinDots = document.querySelectorAll('.pin-dot');
+        const lockScreen = document.getElementById('lockScreen');
+        const lockBox = document.getElementById('lockBox');
+        const mainContent = document.getElementById('mainContent');
+        const numpad = document.getElementById('numpad');
+
+        function updatePinDisplay() {
+            pinDots.forEach((dot, index) => {
+                if (index < currentPin.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled');
+                }
+            });
+        }
+
+        function shakeLock() {
+            lockBox.classList.add('shake');
+            setTimeout(() => lockBox.classList.remove('shake'), 400);
+            currentPin = "";
+            updatePinDisplay();
+        }
+
+        function unlockSite() {
+            lockScreen.classList.add('hidden');
+            mainContent.classList.add('visible');
+            createPetals();
+        }
+
+        numpad.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+
+            if (btn.id === 'deleteBtn') {
+                currentPin = currentPin.slice(0, -1);
+                updatePinDisplay();
+            } else if (btn.id === 'submitBtn') {
+                if (currentPin === CORRECT_PIN) {
+                    unlockSite();
+                } else {
+                    shakeLock();
+                }
+            } else if (btn.classList.contains('num-btn') && !btn.id) {
+                const digit = btn.textContent.trim();
+                if (currentPin.length < 6) {
+                    currentPin += digit;
+                    updatePinDisplay();
+                    if (currentPin.length === 6) {
+                        if (currentPin === CORRECT_PIN) {
+                            unlockSite();
+                        } else {
+                            shakeLock();
+                        }
+                    }
+                }
+            }
+        });
+
+        document.getElementById('playMusicBtn').addEventListener('click', function() {
+            const playerDiv = document.getElementById('youtube-player');
+            playerDiv.style.display = 'block';
+            playerDiv.innerHTML = `
+                <iframe width="100%" height="200"
+                    src="https://www.youtube.com/embed/EnBXjdgQ9X0?autoplay=1&rel=0"
+                    title="أغنيتنا" frameborder="0"
+                    allow="autoplay; encrypted-media" allowfullscreen
+                    style="border-radius: 25px;">
+                </iframe>`;
+            this.style.display = 'none';
+        });
+
+        function createPetals() {
+            const container = document.getElementById('petalsContainer');
+            for (let i = 0; i < 25; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal';
+                petal.style.left = Math.random() * 100 + '%';
+                petal.style.animationDuration = (Math.random() * 7 + 4) + 's';
+                petal.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(petal);
+            }
+        }
+    </script>
+</body>
+</html>
